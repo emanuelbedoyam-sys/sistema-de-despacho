@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Cargue/Descargue - Cerámica Corona</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.4em;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95em;
+        }
+        
+        input, select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .results {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .result-value {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+        
+        .truck-info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #0099cc;
+        }
+        
+        .truck-info h4 {
+            color: #0099cc;
+            margin-bottom: 8px;
+        }
+        
+        .truck-spec {
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .truck-image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f0f0f0;
+            border-radius: 6px;
+            padding: 20px;
+            min-height: 250px;
+            margin-bottom: 15px;
+        }
+        
+        .truck-image {
+            max-width: 100%;
+            max-height: 250px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+        
+        .simulation-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .simulation-item {
+            background: #f0f0f0;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            font-size: 0.95em;
+        }
+        
+        .simulation-item strong {
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚚 Simulador de Cargue/Descargue</h1>
+            <p>Cerámica Corona - Tractomulas y Productos</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h2 class="section-title">Parámetros de Simulación</h2>
+                
+                <div class="form-group">
+                    <label for="truck">Tipo de Tractomula:</label>
+                    <select id="truck" onchange="actualizarInfoCamion()">
+                        <option value="kenworth-t800">Kenworth T800 Day Cab Colombiana</option>
+                        <option value="international">International</option>
+                        <option value="kenworth-t680">Kenworth T680 Next Gen</option>
+                    </select>
+                </div>
+                
+                <div class="truck-image-container">
+                    <img id="truckImage" src="" alt="Imagen del camión" class="truck-image">
+                </div>
+                
+                <div class="truck-info">
+                    <h4>Especificaciones del Vehículo</h4>
+                    <div class="truck-spec" id="truckInfo">
+                        Capacidad: 25 toneladas<br>
+                        Tamaño Trailer: 40 pies<br>
+                        Volumen: 68 m³
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="trailerSize">Tamaño del Trailer:</label>
+                    <select id="trailerSize" onchange="actualizarTiempoDescarga()">
+                        <option value="small">Pequeño (20 pies) - 10 toneladas</option>
+                        <option value="medium">Mediano (30 pies) - 18 toneladas</option>
+                        <option value="large" selected>Grande (40 pies) - 25 toneladas</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="arrivalTime">Tiempo de Llegada (horas):</label>
+                    <input type="number" id="arrivalTime" value="8" min="0" step="0.5">
+                </div>
+                
+                <div class="form-group">
+                    <label for="unloadTime">Tiempo de Descarga Base (minutos):</label>
+                    <input type="number" id="unloadTime" value="120" min="30" step="15">
+                </div>
+                
+                <div class="form-group">
+                    <label for="salaryWorker">Salario Mínimo Colombiano (diario):</label>
+                    <input type="number" id="salaryWorker" value="32370" min="10000" step="1000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="numWorkers">Número de Trabajadores:</label>
+                    <input type="number" id="numWorkers" value="2" min="1" max="5" step="1">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-primary" onclick="ejecutarSimulacion()">Simular</button>
+                    <button class="btn-secondary" onclick="limpiarFormulario()">Limpiar</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h2 class="section-title">Resultados de Simulación</h2>
+                
+                <div class="results" id="results">
+                    <div class="result-item">
+                        <span class="result-label">Tipo de Camión:</span>
+                        <span class="result-value" id="resTruck">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Tamaño Trailer:</span>
+                        <span class="result-value" id="resTrailer">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Tiempo de Descarga:</span>
+                        <span class="result-value" id="resUnloadTime">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Tiempo Total (horas):</span>
+                        <span class="result-value" id="resTotalTime">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Costo Mano de Obra:</span>
+                        <span class="result-value" id="resLaborCost">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Costo por Tonelada:</span>
+                        <span class="result-value" id="resCostPerTon">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Productividad (tons/hora):</span>
+                        <span class="result-value" id="resProductivity">-</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Costo Total Operación:</span>
+                        <span class="result-value" id="resTotalCost" style="color: #e74c3c;">-</span>
+                    </div>
+                </div>
+                
+                <h3 class="section-title" style="margin-top: 20px;">Historial de Simulaciones</h3>
+                <ul class="simulation-list" id="simulationList"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Especificaciones de camiones
+        const trucks = {
+            'kenworth-t800': {
+                name: 'Kenworth T800 Day Cab Colombiana',
+                capacity: 25,
+                trailerLength: 40,
+                volume: 68,
+                efficiency: 1.0,
+                image: "./img/kenworth t800.jpg"
+            },
+            'international': {
+                name: 'International',
+                capacity: 23,
+                trailerLength: 40,
+                volume: 65,
+                efficiency: 0.95,
+                image: "./img/international.jpg"
+            },
+            'kenworth-t680': {
+                name: 'Kenworth T680 Next Gen',
+                capacity: 24,
+                trailerLength: 40,
+                volume: 66,
+                efficiency: 1.05,
+                image: './img/la mistica.jpg'
+            }
+        };
+
+        // Tamaños de trailers
+        const trailers = {
+            'small': {
+                name: 'Pequeño (20 pies)',
+                capacity: 10,
+                length: 20,
+                baseTime: 90
+            },
+            'medium': {
+                name: 'Mediano (30 pies)',
+                capacity: 18,
+                length: 30,
+                baseTime: 120
+            },
+            'large': {
+                name: 'Grande (40 pies)',
+                capacity: 25,
+                length: 40,
+                baseTime: 150
+            }
+        };
+
+        let simulationHistory = [];
+
+        function actualizarInfoCamion() {
+            const truckId = document.getElementById('truck').value;
+            const truck = trucks[truckId];
+            const info = document.getElementById('truckInfo');
+            const img = document.getElementById('truckImage');
+            
+            img.src = truck.image;
+            
+            info.innerHTML = `
+                Capacidad: ${truck.capacity} toneladas<br>
+                Tamaño Trailer: ${truck.trailerLength} pies<br>
+                Volumen: ${truck.volume} m³<br>
+                Factor de Eficiencia: ${(truck.efficiency * 100).toFixed(0)}%
+            `;
+        }
+
+        function actualizarTiempoDescarga() {
+            const trailerSize = document.getElementById('trailerSize').value;
+            const trailer = trailers[trailerSize];
+            document.getElementById('unloadTime').value = trailer.baseTime;
+        }
+
+        function ejecutarSimulacion() {
+            // Obtener valores
+            const truckId = document.getElementById('truck').value;
+            const trailerSize = document.getElementById('trailerSize').value;
+            const arrivalTime = parseFloat(document.getElementById('arrivalTime').value);
+            const unloadTime = parseFloat(document.getElementById('unloadTime').value);
+            const salary = parseFloat(document.getElementById('salaryWorker').value);
+            const numWorkers = parseInt(document.getElementById('numWorkers').value);
+
+            const truck = trucks[truckId];
+            const trailer = trailers[trailerSize];
+
+            // Calcular tiempo total de descarga ajustado por eficiencia
+            const baseUnloadMinutes = Math.max(unloadTime, trailer.baseTime);
+            const adjustedUnloadMinutes = baseUnloadMinutes / truck.efficiency;
+            const totalUnloadHours = adjustedUnloadMinutes / 60;
+
+            // Tiempo total (llegada + descarga)
+            const totalHours = arrivalTime + totalUnloadHours;
+
+            // Costo de mano de obra (por hora = salario diario / 8)
+            const hourlyRate = salary / 8;
+            const laborCost = (totalUnloadHours * numWorkers * hourlyRate).toFixed(0);
+
+            // Costo por tonelada
+            const costPerTon = (laborCost / trailer.capacity).toFixed(0);
+
+            // Productividad (toneladas por hora)
+            const productivity = (trailer.capacity / totalUnloadHours).toFixed(2);
+
+            // Costo total de operación (mano de obra + otros estimados)
+            const totalOperationCost = (parseFloat(laborCost) * 1.2).toFixed(0);
+
+            // Mostrar resultados
+            document.getElementById('resTruck').textContent = truck.name;
+            document.getElementById('resTrailer').textContent = trailer.name + ` - ${trailer.capacity} tons`;
+            document.getElementById('resUnloadTime').textContent = adjustedUnloadMinutes.toFixed(0) + ' minutos';
+            document.getElementById('resTotalTime').textContent = totalHours.toFixed(2) + ' horas';
+            document.getElementById('resLaborCost').textContent = '$' + new Intl.NumberFormat('es-CO').format(laborCost);
+            document.getElementById('resCostPerTon').textContent = '$' + new Intl.NumberFormat('es-CO').format(costPerTon);
+            document.getElementById('resProductivity').textContent = productivity;
+            document.getElementById('resTotalCost').textContent = '$' + new Intl.NumberFormat('es-CO').format(totalOperationCost);
+
+            document.getElementById('results').classList.add('show');
+
+            // Agregar al historial
+            const simulation = {
+                truck: truck.name,
+                trailer: trailer.name,
+                unloadTime: adjustedUnloadMinutes.toFixed(0),
+                laborCost: laborCost,
+                totalCost: totalOperationCost,
+                timestamp: new Date().toLocaleTimeString('es-CO')
+            };
+
+            simulationHistory.unshift(simulation);
+            if (simulationHistory.length > 10) simulationHistory.pop();
+
+            actualizarHistorial();
+        }
+
+        function actualizarHistorial() {
+            const list = document.getElementById('simulationList');
+            list.innerHTML = '';
+
+            simulationHistory.forEach((sim, index) => {
+                const item = document.createElement('li');
+                item.className = 'simulation-item';
+                item.innerHTML = `
+                    <strong>${sim.truck}</strong><br>
+                    ${sim.trailer} | ${sim.unloadTime} min<br>
+                    <small>💰 ${new Intl.NumberFormat('es-CO').format(sim.totalCost)} | ${sim.timestamp}</small>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('truck').value = 'kenworth-t800';
+            document.getElementById('trailerSize').value = 'large';
+            document.getElementById('arrivalTime').value = '8';
+            document.getElementById('unloadTime').value = '120';
+            document.getElementById('salaryWorker').value = '32370';
+            document.getElementById('numWorkers').value = '2';
+            document.getElementById('results').classList.remove('show');
+            actualizarInfoCamion();
+        }
+
+        // Inicialización
+        actualizarInfoCamion();
+    </script>
+</body>
+</html>
